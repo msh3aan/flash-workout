@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="flash">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090B10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FLASH" />
+  <title>FLASH | نظام التمرين مدى الحياة</title>
+
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <!-- ================= TOP HEADER ================= -->
+  <header id="app-header" class="glass-header">
+    <div class="header-brand">
+      <img src="./icon.png" alt="FLASH" class="brand-logo" />
+      <div class="brand-text">
+        <span class="brand-title">FLASH</span>
+        <span id="header-season-badge" class="brand-sub">الموسم 1 • الأسبوع 1</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-wakelock" class="icon-btn" title="إبقاء الشاشة شغالة">
+        <span class="btn-icon">☀️</span>
+      </button>
+      <button id="btn-theme-toggle" class="icon-btn" title="تبديل ثيم البرق (أحمر / أزرق)">
+        <span class="btn-icon">⚡</span>
+      </button>
+      <button id="btn-open-timer" class="icon-btn timer-pill-btn" title="مؤقت الراحة">
+        <span class="btn-icon">⏱</span>
+        <span id="header-timer-mini" class="timer-mini-text"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main id="app-main">
+
+    <!-- ==================== TAB 1: WORKOUT ==================== -->
+    <section id="view-workout" class="tab-view active">
+
+      <!-- Season & Week Strip -->
+      <div class="card season-bar">
+        <div class="season-row">
+          <div class="season-select-wrap">
+            <label for="season-select">الموسم التدريبي:</label>
+            <select id="season-select" class="flash-select"></select>
+          </div>
+          <button id="btn-new-season" class="btn-outline-sm">+ موسم جديد</button>
+        </div>
+        <div id="week-strip" class="week-strip" aria-label="الأسابيع 1 إلى 12"></div>
+      </div>
+
+      <!-- Auto Deload Alert -->
+      <div id="deload-banner" class="deload-banner hidden">
+        <div class="deload-icon">🛡️</div>
+        <div class="deload-content">
+          <strong>أسبوع ديلود (Deload) مفعّل تلقائياً</strong>
+          <p>استشفاء ذكي لحماية المفاصل: الجلسات مخفضة للنصف بشدة مريحة (RPE 6–7) بنفس الأوزان أو أخف قليلاً.</p>
+        </div>
+      </div>
+
+      <!-- Day Selector -->
+      <div id="day-strip" class="day-strip"></div>
+
+      <!-- Interactive 3D-Style Mannequin Card -->
+      <div class="card mannequin-card">
+        <div class="card-head-row">
+          <div>
+            <h2 id="day-main-title" class="card-title">Push — يوم الدفع</h2>
+            <span id="day-sub-focus" class="card-subtitle">صدر • أكتاف أمامي وجانبي • ترايسبس</span>
+          </div>
+          <div class="mannequin-controls">
+            <button id="btn-mannequin-mode" class="chip-btn" data-mode="target">⚡ عضلات اليوم</button>
+            <button id="btn-flip-mannequin" class="chip-btn">🔄 قلب الجسم</button>
+          </div>
+        </div>
+
+        <div id="mannequin-stage" class="mannequin-stage"></div>
+
+        <div id="mannequin-legend" class="mannequin-legend"></div>
+      </div>
+
+      <!-- Session Charge Progress Bar -->
+      <div class="card charge-card" id="workout-charge-card">
+        <div class="charge-header">
+          <span class="charge-label">⚡ شحن حصة اليوم</span>
+          <span id="workout-progress-text" class="charge-percent">0%</span>
+        </div>
+        <div class="charge-track">
+          <div id="workout-progress-fill" class="charge-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Daily Warm-Up Accordion -->
+      <div class="card warmup-card" id="warmup-card">
+        <button id="btn-toggle-warmup" class="warmup-toggle" type="button">
+          <div class="warmup-title-wrap">
+            <span class="warmup-badge">🔥 تحمية اليوم</span>
+            <span id="warmup-summary-text" class="warmup-sub">5–7 دقائق قبل أول جولة</span>
+          </div>
+          <span id="warmup-chevron" class="chevron">▼</span>
+        </button>
+        <div id="warmup-body" class="warmup-body hidden">
+          <div id="warmup-list" class="warmup-list"></div>
+          <button id="btn-open-warmup-calc" class="btn-outline-sm full-w" type="button">
+            🧮 احسب جولات التدرج بالوزن الخفيف (50% / 75%)
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercises List -->
+      <div id="exercises-container" class="exercises-container"></div>
+
+      <!-- Rest Day Card (Shown on Rest Days) -->
+      <div id="rest-day-card" class="card rest-day-card hidden">
+        <div class="rest-bolt">⚡</div>
+        <h3>يوم راحة واستشفاء عضلي</h3>
+        <p>العضلة تكبر وقت الراحة والنوم. حافظ على شرب الماء، استوفِ احتياجك من البروتين، وتقدر تمشي 20–30 دقيقة مشي خفيف.</p>
+        <div class="rest-tips">
+          <span>💧 3 لتر ماء</span>
+          <span>🥩 هدف البروتين</span>
+          <span>😴 7–8 ساعات نوم</span>
+        </div>
+      </div>
+
+      <!-- Workout Footer Actions -->
+      <div id="workout-footer-actions" class="workout-footer-actions">
+        <button id="btn-add-exercise" class="btn-secondary" type="button">+ إضافة تمرين</button>
+        <button id="btn-finish-workout" class="btn-primary-glow" type="button">⚡ إنهاء الحصة وحفظ الإنجاز</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANALYTICS ==================== -->
+    <section id="view-analytics" class="tab-view">
+      <div class="card">
+        <div class="card-head-row">
+          <h2 class="card-title">📈 لوحة التطور مدى الحياة</h2>
+          <select id="analytics-period-filter" class="flash-select compact">
+            <option value="week">آخر أسبوع</option>
+            <option value="month">آخر شهر</option>
+            <option value="3months" selected>آخر 3 شهور</option>
+            <option value="year">آخر سنة</option>
+            <option value="all">الكل (مدى الحياة)</option>
+          </select>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">الحصص المنجزة</span>
+            <strong id="kpi-sessions" class="kpi-val">0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">سلسلة الالتزام</span>
+            <strong id="kpi-streak" class="kpi-val">0 أسبوع</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">إجمالي الأوزان</span>
+            <strong id="kpi-volume" class="kpi-val">0 كجم</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">الأرقام القياسية</span>
+            <strong id="kpi-prs" class="kpi-val">0 PR</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise Progression Chart -->
+      <div class="card">
+        <h3 class="section-title">منحنى تطور الأوزان والقوة (1RM)</h3>
+        <div class="chart-filters">
+          <select id="analytics-exercise-select" class="flash-select"></select>
+          <select id="analytics-metric-select" class="flash-select compact">
+            <option value="maxWeight">أعلى وزن (كجم)</option>
+            <option value="e1rm">القوة التقديرية (1RM)</option>
+            <option value="volume">حجم التمرين (Volume)</option>
+          </select>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="progress-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Flash Badges & PRs -->
+      <div class="card">
+        <h3 class="section-title">🏆 شارات فلاش والأرقام القياسية (PRs)</h3>
+        <div id="badges-container" class="badges-grid"></div>
+        <div id="prs-container" class="prs-list"></div>
+      </div>
+
+      <!-- Lifelong Workout Log -->
+      <div class="card">
+        <h3 class="section-title">📅 سجل الحصص السابق</h3>
+        <div id="history-container" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: METRICS & INBODY ==================== -->
+    <section id="view-metrics" class="tab-view">
+      <div class="sub-tabs" id="metrics-subnav">
+        <button class="sub-tab active" data-sub="inbody">⚖️ الميزان ومحلل InBody</button>
+        <button class="sub-tab" data-sub="measurements">📏 المازورة وقبل/بعد</button>
+      </div>
+
+      <!-- Sub-panel 1: InBody & Scientific Gauges -->
+      <div id="metrics-panel-inbody" class="metrics-panel active">
+        <div class="card">
+          <h2 class="card-title">⚖️ بيانات الجسم والـ InBody</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="m-weight">الوزن الكلي (كجم)</label>
+              <input id="m-weight" type="number" step="0.1" placeholder="75.0" />
+            </div>
+            <div class="field">
+              <label for="m-height">الطول (سم)</label>
+              <input id="m-height" type="number" step="0.5" placeholder="175" />
+            </div>
+            <div class="field">
+              <label for="m-age">العمر</label>
+              <input id="m-age" type="number" placeholder="25" />
+            </div>
+            <div class="field">
+              <label for="m-gender">الجنس</label>
+              <select id="m-gender" class="flash-select">
+                <option value="male">ذكر</option>
+                <option value="female">أنثى</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-muscle-kg">وزن العضلات الهيكلية (كجم)</label>
+              <input id="m-muscle-kg" type="number" step="0.1" placeholder="32.5" />
+            </div>
+            <div class="field">
+              <label for="m-fat-kg">وزن الدهون (كجم)</label>
+              <input id="m-fat-kg" type="number" step="0.1" placeholder="15.0" />
+            </div>
+            <div class="field">
+              <label for="m-fat-pct">أو نسبة الدهون (%)</label>
+              <input id="m-fat-pct" type="number" step="0.1" placeholder="تُحسب تلقائياً" />
+            </div>
+            <div class="field">
+              <label for="m-fat-target">المستوى المستهدف (ACE)</label>
+              <select id="m-fat-target" class="flash-select">
+                <option value="fitness">لياقة بدنية (15% رجال / 22% نساء)</option>
+                <option value="athlete">رياضي متقدم (12% رجال / 18% نساء)</option>
+                <option value="healthy">صحي طبيعي (18% رجال / 25% نساء)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-goal">الهدف الغذائي</label>
+              <select id="m-goal" class="flash-select">
+                <option value="cut">تنشيف (خسارة دهون)</option>
+                <option value="maintain">ثبات وإعادة تشكيل</option>
+                <option value="bulk">بناء عضلي صافي</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-activity">مستوى النشاط</label>
+              <select id="m-activity" class="flash-select">
+                <option value="1.55">متوسط (3–5 أيام تمرين)</option>
+                <option value="1.725">عالي (5–6 أيام تمرين)</option>
+                <option value="1.375">خفيف (1–3 أيام)</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-save-metrics" class="btn-primary-glow full-w" type="button">
+            ⚡ احسب واحفظ القياس في السجل
+          </button>
+          <p class="accuracy-note">
+            💡 لدقة منحنى InBody والميزان الذكي، سجّل قراءاتك دائماً في نفس الظروف (يفضّل صباحاً على الريق).
+          </p>
+        </div>
+
+        <!-- Electric Arc Gauges -->
+        <div class="card">
+          <h3 class="section-title">العدادات الكهربائية العلمية</h3>
+          <div id="gauges-grid" class="gauges-grid"></div>
+        </div>
+
+        <!-- Fat & Muscle Control (InBody Style) -->
+        <div class="card">
+          <h3 class="section-title">🎯 المطلوب للوصول للهدف (ACE / Janssen / FFMI)</h3>
+          <div class="control-grid">
+            <div class="control-box fat-box">
+              <span class="control-label">التحكم بالدهون (Fat Control)</span>
+              <strong id="control-fat-val" class="control-val">--</strong>
+              <span id="control-fat-note" class="control-note">أدخل بياناتك للحساب</span>
+            </div>
+            <div class="control-box muscle-box">
+              <span class="control-label">التحكم بالعضلات (Muscle Control)</span>
+              <strong id="control-muscle-val" class="control-val">--</strong>
+              <span id="control-muscle-note" class="control-note">أدخل وزن العضلات للحساب</span>
+            </div>
+          </div>
+
+          <!-- C-I-D Body Composition Bars -->
+          <div id="cid-chart-container" class="cid-container"></div>
+        </div>
+
+        <!-- Daily Calories & Protein -->
+        <div class="card">
+          <h3 class="section-title">🥩 الاحتياج اليومي من السعرات والبروتين</h3>
+          <div class="macro-grid">
+            <div class="macro-box">
+              <span class="macro-label">السعرات اليومية</span>
+              <strong id="cal-target" class="macro-val">--</strong>
+              <span class="macro-unit">سعرة</span>
+            </div>
+            <div class="macro-box highlight">
+              <span class="macro-label">البروتين اليومي</span>
+              <strong id="protein-target" class="macro-val">--</strong>
+              <span class="macro-unit">جرام</span>
+            </div>
+            <div class="macro-box">
+              <span class="macro-label">الوزن المثالي</span>
+              <strong id="ideal-weight-range" class="macro-val">--</strong>
+              <span class="macro-unit">كجم</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Trend Chart -->
+        <div class="card">
+          <h3 class="section-title">📉 منحنى الوزن والعضلات والدهون مدى الحياة</h3>
+          <div class="chart-wrap">
+            <canvas id="metrics-trend-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel 2: Tape Measurements & Before/After -->
+      <div id="metrics-panel-measurements" class="metrics-panel hidden">
+        <div class="card">
+          <h3 class="section-title">📏 قياسات المازورة (بالسنتيمتر)</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="t-shoulders">محيط الأكتاف (سم)</label>
+              <input id="t-shoulders" type="number" step="0.1" placeholder="118" />
+            </div>
+            <div class="field">
+              <label for="t-chest">الصدر (سم)</label>
+              <input id="t-chest" type="number" step="0.1" placeholder="100" />
+            </div>
+            <div class="field">
+              <label for="t-arm">الذراع (سم)</label>
+              <input id="t-arm" type="number" step="0.1" placeholder="36" />
+            </div>
+            <div class="field">
+              <label for="t-waist">الخصر (سم)</label>
+              <input id="t-waist" type="number" step="0.1" placeholder="82" />
+            </div>
+            <div class="field">
+              <label for="t-thigh">الفخذ (سم)</label>
+              <input id="t-thigh" type="number" step="0.1" placeholder="58" />
+            </div>
+          </div>
+          <button id="btn-save-tape" class="btn-primary-glow full-w" type="button">حفظ قياسات المازورة</button>
+          <div id="tape-history-list" class="tape-history"></div>
+        </div>
+
+        <!-- Before & After Comparison -->
+        <div class="card">
+          <h3 class="section-title">📸 مقارنة «قبل وبعد» (محفوظة في جهازك فقط)</h3>
+          <div class="ba-upload-row">
+            <label class="btn-outline-sm file-btn">
+              رفع صورة «قبل»
+              <input id="input-photo-before" type="file" accept="image/*" hidden />
+            </label>
+            <label class="btn-outline-sm file-btn">
+              رفع صورة «بعد»
+              <input id="input-photo-after" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div id="ba-slider-container" class="ba-slider-container hidden">
+            <div class="ba-frame">
+              <img id="img-photo-after" class="ba-img" alt="بعد" />
+              <div id="ba-before-wrap" class="ba-before-wrap">
+                <img id="img-photo-before" class="ba-img" alt="قبل" />
+              </div>
+              <div id="ba-divider" class="ba-divider"><span>⇄</span></div>
+              <span class="ba-tag tag-before">قبل</span>
+              <span class="ba-tag tag-after">بعد</span>
+            </div>
+            <input id="ba-range" type="range" min="0" max="100" value="50" class="ba-range" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TOOLS & EXPORT ==================== -->
+    <section id="view-tools" class="tab-view">
+
+      <!-- Plate Loader Calculator -->
+      <div class="card">
+        <h2 class="card-title">🏋️ حاسبة توزيع الطارات للدمبل والكيبل</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="plate-target-weight">الوزن المطلوب (كجم)</label>
+            <input id="plate-target-weight" type="number" step="0.5" value="20" />
+          </div>
+          <div class="field">
+            <label for="plate-bar-weight">وزن يد الدمبل الفارغة (كجم)</label>
+            <input id="plate-bar-weight" type="number" step="0.5" value="2" />
+          </div>
+        </div>
+        <div class="field">
+          <label>الطارات المتوفرة عندك (اضغط للتفعيل/الإلغاء):</label>
+          <div id="plate-inventory" class="plate-chips"></div>
+        </div>
+        <button id="btn-calc-plates" class="btn-primary-glow full-w" type="button">احسب توزيع كل جهة</button>
+        <div id="plate-result" class="plate-result"></div>
+      </div>
+
+      <!-- Warm-up Weight Calculator -->
+      <div class="card">
+        <h3 class="section-title">🔥 حاسبة جولات الإحماء بالوزن الخفيف</h3>
+        <div class="inline-calc">
+          <input id="warmup-work-weight" type="number" step="0.5" placeholder="وزنك الفعلي (كجم)" />
+          <button id="btn-calc-warmup" class="btn-secondary" type="button">احسب</button>
+        </div>
+        <div id="warmup-calc-result" class="warmup-calc-result"></div>
+      </div>
+
+      <!-- Excel Export & Lifelong Backup -->
+      <div class="card">
+        <h3 class="section-title">📊 التصدير للإكسل والنسخ الاحتياطي</h3>
+        <div class="field">
+          <label for="export-scope-select">نطاق التصدير:</label>
+          <select id="export-scope-select" class="flash-select">
+            <option value="current">الموسم الحالي فقط</option>
+            <option value="all">كل السجل مدى الحياة</option>
+          </select>
+        </div>
+        <div class="tools-btn-stack">
+          <button id="btn-export-excel" class="btn-primary-glow full-w" type="button">📥 تصدير جدول الإكسل (.xlsx)</button>
+          <button id="btn-export-json" class="btn-secondary full-w" type="button">💾 حفظ نسخة احتياطية كاملة (JSON)</button>
+          <label class="btn-outline-sm full-w file-btn">
+            📂 استعادة نسخة احتياطية (JSON)
+            <input id="input-import-json" type="file" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- RPE Reference -->
+      <div class="card">
+        <h3 class="section-title">⚡ دليل الشدة (RPE 1–10)</h3>
+        <div class="rpe-list">
+          <div class="rpe-item rpe-10"><strong>RPE 10</strong><span>فشل عضلي تام — ولا عدة زيادة.</span></div>
+          <div class="rpe-item rpe-9"><strong>RPE 9</strong><span>تقدر تجيب عدة واحدة فقط زيادة.</span></div>
+          <div class="rpe-item rpe-8"><strong>RPE 8</strong><span>تقدر تجيب عدتين زيادة (مثالي للبناء).</span></div>
+          <div class="rpe-item rpe-7"><strong>RPE 7</strong><span>تقدر تجيب 3 عدات زيادة (مثالي للديلود).</span></div>
+          <div class="rpe-item rpe-6"><strong>RPE 6</strong><span>وزن مريح جداً للإحماء والديلود.</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FLOATING REST TIMER ================= -->
+  <div id="rest-timer-bar" class="rest-timer-bar hidden">
+    <div class="timer-visual">
+      <svg class="timer-svg" viewBox="0 0 60 60">
+        <circle class="timer-bg" cx="30" cy="30" r="26"></circle>
+        <circle id="timer-ring-progress" class="timer-fg" cx="30" cy="30" r="26"></circle>
+      </svg>
+      <span id="timer-display" class="timer-time">01:30</span>
+    </div>
+    <div class="timer-controls">
+      <div class="timer-presets">
+        <button class="t-preset" data-sec="60">60ث</button>
+        <button class="t-preset" data-sec="90">90ث</button>
+        <button class="t-preset" data-sec="120">2د</button>
+        <button class="t-preset" data-sec="180">3د</button>
+      </div>
+      <div class="timer-btns">
+        <button id="btn-timer-minus" class="t-ctrl">-15ث</button>
+        <button id="btn-timer-toggle" class="t-ctrl primary">إيقاف</button>
+        <button id="btn-timer-plus" class="t-ctrl">+15ث</button>
+        <button id="btn-timer-close" class="t-ctrl danger">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+
+    <!-- Modal 1: Add / Edit Exercise -->
+    <div id="modal-exercise-editor" class="modal-box hidden">
+      <div class="modal-head">
+        <h3 id="editor-modal-title">إضافة تمرين جديد</h3>
+        <button class="modal-close" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="ed-ex-id" type="hidden" />
+        <div class="field">
+          <label for="ed-ex-name">اسم التمرين</label>
+          <input id="ed-ex-name" type="text" placeholder="مثال: ضغط صدر دمبل مستوي" />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ed-ex-sets">عدد الجولات</label>
+            <input id="ed-ex-sets" type="number" value="3" min="1" max="10" />
+          </div>
+          <div class="field">
+            <label for="ed-ex-reps">نطاق العدات</label>
+            <input id="ed-ex-reps" type="text" value="8-12" />
+          </div>
+          <div class="field">
+            <label for="ed-ex-rest">الراحة (ثانية)</label>
+            <input id="ed-ex-rest" type="number" value="90" step="15" />
+          </div>
+          <div class="field">
+            <label for="ed-ex-tool">الأداة</label>
+            <select id="ed-ex-tool" class="flash-select">
+              <option value="دمبل + بنش">دمبل + بنش</option>
+              <option value="دمبل">دمبل</option>
+              <option value="كيبل حبل">كيبل حبل</option>
+              <option value="كيبل سنجل">كيبل سنجل</option>
+              <option value="وزن الجسم">وزن الجسم</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ed-ex-muscle">العضلة الأساسية</label>
+          <select id="ed-ex-muscle" class="flash-select">
+            <option value="chest">الصدر</option>
+            <option value="upper_chest">الصدر العلوي</option>
+            <option value="front_delts">الكتف الأمامي</option>
+            <option value="side_delts">الكتف الجانبي</option>
+            <option value="rear_delts">الكتف الخلفي</option>
+            <option value="triceps">الترايسبس</option>
+            <option value="lats">اللاتس (المجنص)</option>
+            <option value="upper_back">الميدل والأبر باك</option>
+            <option value="biceps">البايسبس</option>
+            <option value="quads">أماميات الفخذ</option>
+            <option value="hamstrings">خلفيات الفخذ</option>
+            <option value="adductors">العضلات الضامة</option>
+            <option value="calves">البطات</option>
+            <option value="abs">البطن</option>
+            <option value="obliques">جوانب البطن</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-ex-cue">تلميح الأداء الصحيح</label>
+          <textarea id="ed-ex-cue" rows="2" placeholder="مثال: افتح كوعك 45 درجة مع تحكم بالنزول"></textarea>
+        </div>
+        <button id="btn-save-exercise" class="btn-primary-glow full-w" type="button">حفظ التمرين</button>
+      </div>
+    </div>
+
+    <!-- Modal 2: Quick Swap -->
+    <div id="modal-quick-swap" class="modal-box hidden">
+      <div class="modal-head">
+        <h3>🔄 تبديل التمرين لحصة اليوم فقط</h3>
+        <button class="modal-close" data-close-modal>✕</button>
+      </div>
+      <div id="swap-options-list" class="modal-body swap-list"></div>
+    </div>
+
+    <!-- Modal 3: RPE Quick Guide -->
+    <div id="modal-rpe-guide" class="modal-box hidden">
+      <div class="modal-head">
+        <h3>⚡ مقياس الشدة السريع (RPE)</h3>
+        <button class="modal-close" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rpe-list">
+          <div class="rpe-item rpe-10"><strong>RPE 10</strong><span>أقصى جهد — فشل عضلي تام.</span></div>
+          <div class="rpe-item rpe-9"><strong>RPE 9</strong><span>متبقي عدة واحدة في الخزان.</span></div>
+          <div class="rpe-item rpe-8"><strong>RPE 8</strong><span>متبقي عدتين في الخزان (الهدف الأساسي).</span></div>
+          <div class="rpe-item rpe-7"><strong>RPE 7</strong><span>متبقي 3 عدات (هدف أسبوع الديلود).</span></div>
+          <div class="rpe-item rpe-6"><strong>RPE 6</strong><span>سهل ومنشط (إحماء / ديلود).</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: Post-Workout Summary Card -->
+    <div id="modal-summary" class="modal-box hidden">
+      <div class="modal-head">
+        <h3>⚡ ملخص إنجازك اليوم</h3>
+        <button class="modal-close" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body summary-body">
+        <div id="summary-stats-preview" class="summary-stats-preview"></div>
+        <canvas id="summary-share-canvas" width="1080" height="1350" class="hidden"></canvas>
+        <div class="summary-actions">
+          <button id="btn-download-summary-img" class="btn-primary-glow full-w" type="button">📸 حفظ بطاقة الإنجاز كصورة</button>
+          <button class="btn-secondary full-w" data-close-modal type="button">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= ELECTRIC BOTTOM NAV ================= -->
+  <nav id="bottom-nav" class="electric-nav">
+    <div id="nav-glow-indicator" class="nav-glow-indicator"></div>
+    <button class="nav-item active" data-tab="workout">
+      <span class="nav-icon">⚡</span>
+      <span class="nav-label">التمرين</span>
+    </button>
+    <button class="nav-item" data-tab="analytics">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">التطور</span>
+    </button>
+    <button class="nav-item" data-tab="metrics">
+      <span class="nav-icon">⚖️</span>
+      <span class="nav-label">الميزان</span>
+    </button>
+    <button class="nav-item" data-tab="tools">
+      <span class="nav-icon">🛠️</span>
+      <span class="nav-label">الأدوات</span>
+    </button>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- External Libraries (Cached offline automatically via sw.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- FLASH App Modules -->
+  <script src="./js/exercises.js"></script>
+  <script src="./js/mannequin.js"></script>
+  <script src="./js/metrics.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/excel.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
