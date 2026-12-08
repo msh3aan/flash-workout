@@ -32,6 +32,12 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Generate Android App Icon & Splash
+        run: |
+          mkdir -p assets
+          cp www/icon.png assets/logo.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
+
       - name: Build Debug APK
         run: |
           cd android
