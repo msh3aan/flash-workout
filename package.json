@@ -1,0 +1,15 @@
+{
+  "name": "flash-workout",
+  "version": "1.0.0",
+  "description": "FLASH - تطبيق تتبع التمارين وتطور الأوزان وتحليل الجسم",
+  "scripts": {
+    "build": "echo 'FLASH Ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
