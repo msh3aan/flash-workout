@@ -1,0 +1,20 @@
+{
+  "name": "FLASH Workout",
+  "short_name": "FLASH",
+  "description": "تطبيق فلاش للتمارين وتطور الأوزان وتحليل الجسم",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090B10",
+  "theme_color": "#FF1E2D",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
