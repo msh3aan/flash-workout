@@ -1,0 +1,8 @@
+{
+  "appId": "com.flash.workout",
+  "appName": "FLASH",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
